@@ -4,6 +4,76 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+## 2026-12-01 — Experiments started: design comparison, stability rerun, blind human sample prepared
+
+**Pool for all three:** the 1,112 of 1,855 records with a free full text in PubMed Central (`data/search/fulltext_report.csv`). This was checked for every record before screening, so a paper is not in the pool because of how it was judged. No paid-access papers.
+
+**Models checked (one-word test):** A Nemotron 3 Ultra answers (OpenRouter 3 s, then 120 s a little later; NVIDIA 27 s, then no answer in 180 s). B MiniMax M3.1 Flash answers slowly (no answer in 60 s, then 86 s). **C dots.3 has been removed from OpenRouter (HTTP 404)**: its phase 2 answers are saved, but the three-reviewer panel can no longer be rerun as it was. GLM-5.3 was the first model lost this way (2026-10-28). A limitation to report.
+
+**1. Design comparison — done** (`eval/designs.py` → `data/experiments/2026-12-01/designs/`; saved answers only, no AI calls). Papers: 1,112.
+
+| Design | Included | Excluded | Left to a person |
+|---|---|---|---|
+| A alone (Nemotron) | 401 | 529 | 182 (16%) |
+| B alone (MiniMax) | 546 | 472 | 94 (8%) |
+| C alone (dots.3) | 459 | 486 | 167 (15%) |
+| Any one includes | 601 | 371 | 140 (13%) |
+| Majority (phase 2 vote) | 459 | 502 | 151 (14%) |
+| Unanimous | 346 | 371 | 395 (36%) |
+| *Majority + age rule (phase 2)* | 365 | 565 | 182 (16%) |
+| *Phase 1 (has the age rule)* | 390 | 584 | 138 (12%) |
+
+- The first six rows have no age rule: the age check was run only on the papers the vote kept, so it cannot be applied fairly to one reviewer. Compare the last two rows only with each other: 915 papers decided by both, 878 alike (96.0%), κ 0.92, 37 opposite. Phase 1's 138 includes 5 unfinished papers.
+- Single reviewers give opposite decisions on 8.6% (A–C), 11.8% (A–B) and 12.3% (B–C) of the papers both decided; B includes the most.
+- A reviewer's agreement with the majority is partly built in (its own vote counts), and "unanimous" agrees with everything by construction; neither is evidence of accuracy.
+- **This does not show which design is more accurate; that needs human decisions.**
+
+**2. Stability — running** (`configs/runs/PHASE2_stability_A.yaml`, `eval/stability.py`; started 12:43). Reviewer A reviews 150 random papers again (seed 20261201), same model, codebook and settings, in its own cache (`data/cache/llm_stability_A`), so phase 2's answers are untouched. A's first answers on these 150: 59 included, 63 excluded, 28 unclear. Title and abstract batches hold other papers this time, so changes there mix model randomness with batch neighbours; full texts use the same prompt. Result: added when the run finishes.
+
+**3. Blind human sample — prepared, not sent** (`eval/human_sample.py` → `data/deliverables/2026-12-01_human_sample_DRAFT/`). 300 papers, simple random (seed 20261201), two workbooks with the papers in different orders and no AI answers in them.
+- Papers on earlier sheets stay in (13 of the 38 on the phase 1 vs phase 2 sheet, 5 of the 40 on the random check): leaving out the disagreement papers would make the AI look better than it is. Reviewers who have already judged those must not have seen the answer key.
+- The same seed on the same list makes the 150 stability papers a subset of these 300. Both are still random samples of the pool; the 150 will have human decisions too.
+- Expected precision if about a third are includes (~98) and true sensitivity is 0.90: 95% interval about 0.82–0.94; specificity 0.85–0.94.
+- Not to be sent before the professor agrees to the scope and the second reviewer is known; the plan should be registered (OSF) before screening starts.
+
+**Tests: 168 pass, 1 skipped** (`tests/test_experiments.py` new).
+
+**Open:** stability result; whether to rerun B (works, about 90 s per call); CLEF TAR setup; debate design needs a replacement for C.
+
+---
+
+## 2026-11-24 — Evaluation plan for the professor (backfilled 2026-12-01)
+
+Read the two papers the professor gave (Li et al. 2024 survey; Sami et al. 2025 multi-agent SLR preprint): neither measures screening accuracy. Drafted an email, then a short version, proposing: human gold standard (about 300 papers, two people), a public dataset, uncertainty and stability checks. Whether it was sent is not recorded here.
+
+---
+
+## 2026-11-18 — Phase 2: strict 65+ age rule (backfilled 2026-12-01)
+
+Utsa: phase 2 must follow the strict age rule. `phase2_age.py` (commit c022894) runs phase 1's quote-checked age check on the 650 papers the vote left included or for human review: 398 met, 68 not met, 184 unclear, 0 failed. Changes: included → human review 57, included → excluded 44, human review → excluded 24, human review → included 1.
+
+**Phase 2 final (all 1,855):** titles 1,855 → 1,455 (400 excluded); abstracts → 1,175 (280 excluded); full text 381 included, 132 excluded, 201 human review, 461 not assessed (no free full text). Against phase 1, 1,126 papers decided by both: 96.6% alike, κ 0.925, 38 opposite (22 only phase 1 included, 16 only phase 2). New blind sheet of those 38: `data/deliverables/2026-11-18_phase1_vs_phase2_check/`.
+
+---
+
+## 2026-11-02 — Phase 2 finished; blind sheet of the papers the phases decide differently (backfilled 2026-12-01)
+
+The 116 papers providers had refused were asked again (5 reviewer votes still missing). Before the age rule: 481 included, 64 excluded at full text, 169 human review. Agreement among the three reviewers (Fleiss κ / AC1): titles 0.42 / 0.69, abstracts 0.48 / 0.90, full text 0.62 / 0.79, final verdict 0.74 / 0.78. The log now counts refusals separately from waiting papers (bdf93ab). `eval/tiebreak.py` (a3c3dda) builds and scores the blind sheet with an exact sign test; the first sheet (93 papers) is superseded by the 2026-11-18 one.
+
+---
+
+## 2026-10-29 — Reviewer B moves to MiniMax (backfilled 2026-12-01)
+
+NVIDIA retired GLM-5.3 on 2026-10-28 (HTTP 410). After a 60-paper pilot B became MiniMax M3.1 Flash and restarted from the titles. A retired model now fails fast and its papers wait (d198a09).
+
+---
+
+## 2026-10-25 — A refused paper no longer blocks a reviewer (backfilled 2026-12-01)
+
+When a provider rejects a batch outright, it is judged one paper at a time; a paper rejected on its own is recorded as "could not review" (ab67aa9).
+
+---
+
 ## 2026-10-24 — Phase 2 started: independent end-to-end reviewers, majority vote
 
 **Professor's design for phase 2:** not one model per narrow task with votes combined at every stage (phase 1), but individual, independent reviewers who each review everything, then majority vote wins. Utsa's choices: stage by stage (title → abstract → full text, stopping early on exclusion), decision + reason only, 3 reviewers, all 1,855 records.
