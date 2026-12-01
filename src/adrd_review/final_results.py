@@ -334,9 +334,9 @@ CRITERIA = ("Criteria: I1 dementia/Alzheimer's (MCI only together with it); I2 A
             "E3 no original results; E4 not human.")
 
 
-def write_blind_workbook(rows: list[dict], path: Path, first_hidden: str, how_lines: list[str]) -> None:
-    """A sheet to check papers blind: the columns from `first_hidden` on are hidden (the AI's answers), the decision
-    column offers include / exclude / unsure, and a second sheet explains the check."""
+def write_blind_workbook(rows: list[dict], path: Path, first_hidden: str | None, how_lines: list[str]) -> None:
+    """A sheet to check papers blind: the columns from `first_hidden` on are hidden (the AI's answers; None = the sheet
+    holds no AI answers at all), the decision column offers include / exclude / unsure, and a second sheet explains the check."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation
@@ -359,9 +359,10 @@ def write_blind_workbook(rows: list[dict], path: Path, first_hidden: str, how_li
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
         row[2].hyperlink = row[2].value
-    first_ai = cols.index(first_hidden) + 1
-    ws.column_dimensions.group(ws.cell(row=1, column=first_ai).column_letter,
-                               ws.cell(row=1, column=len(cols)).column_letter, hidden=True)
+    if first_hidden is not None:
+        first_ai = cols.index(first_hidden) + 1
+        ws.column_dimensions.group(ws.cell(row=1, column=first_ai).column_letter,
+                                   ws.cell(row=1, column=len(cols)).column_letter, hidden=True)
     dv = DataValidation(type="list", formula1='"include,exclude,unsure"', allow_blank=True)
     ws.add_data_validation(dv)
     col = ws.cell(row=1, column=cols.index("human decision (include / exclude)") + 1).column_letter
