@@ -1,0 +1,23 @@
+# Stability test (2026-12-01): phase 2's reviewer A reviews 150 random free-full-text papers again.
+# Same model, codebook, batch sizes and settings as PHASE2_independent.yaml; its own response cache, so every answer
+# is new and the phase 2 answers are not touched. Reviewer A only: reviewer C's model (dots.3) was removed from
+# OpenRouter (HTTP 404 on 2026-12-01), so the three-reviewer panel can no longer be rerun as it was.
+#   python -m adrd_review.eval.stability draw data/search/fulltext_report.csv data/experiments/2026-12-01/stability_pmids.txt
+#   RUNNER=adrd_review.phase2 scripts/run_until_done.sh configs/runs/PHASE2_stability_A.yaml
+#   python -m adrd_review.eval.stability score <phase 2 run>/reviewer_A.csv <this run>/reviewer_A.csv <out json>
+name: PHASE2_stability_A
+description: "Stability: reviewer A again on 150 random free-full-text papers (codebook v0.4.0, 65+)"
+codebook: configs/codebook_aiml_v0.4.yaml
+pmids_file: data/experiments/2026-12-01/stability_pmids.txt
+corpus_dir: data/corpus_search
+cache_dir: data/cache/llm_stability_A
+pdf_dir: data/pdfs
+title_batch: 50
+abstract_batch: 4
+fulltext_max_chars: 60000
+concurrency: 8
+
+reviewers:
+  - id: A
+    model: {provider: openrouter, model: "nvidia/nemotron-3-ultra-550b-a55b:free", max_tokens: 16000, requests_per_minute: 20,
+            overflow: {provider: nvidia, model: nvidia/nemotron-3-ultra-550b-a55b, max_tokens: 16000, requests_per_minute: 30}}
