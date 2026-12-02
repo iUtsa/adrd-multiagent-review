@@ -4,6 +4,26 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+## 2026-12-02 — Stability result: reviewer A gives the same final answer on 92% of papers
+
+**Run:** `data/runs/PHASE2_stability_A/20261202-123303/`, started 2026-12-01 12:43 and finished 2026-12-02 08:13 after 3 tries. Try 2 (2026-12-01 18:20) left 8 abstracts waiting because both hosts gave connection errors, most likely because the Mac lost its network or went to sleep. Try 3 finished them. Scored with `python -m adrd_review.eval.stability score` → `data/experiments/2026-12-01/stability_A.json`. All 150 papers usable.
+
+| | Papers | Same answer | 95% CI | Cohen's κ |
+|---|---|---|---|---|
+| Final verdict (included / excluded / unclear) | 150 | 138 (92.0%) | 86.5–95.4% | 0.87 |
+| Included or not | 150 | 143 (95.3%) | 90.7–97.7% | 0.90 |
+| Titles (batch neighbours differ) | 150 | 135 (90.0%) | 84.2–93.8% | 0.77 |
+| Abstracts (batch neighbours differ) | 96 | 91 (94.8%) | 88.4–97.8% | 0.73 |
+| Full text (identical prompt) | 83 | 79 (95.2%) | 88.3–98.1% | 0.89 |
+
+- 12 final verdicts changed. In 9 of them one of the two answers was "unclear" (unclear → included 3, unclear → excluded 3, excluded → unclear 2, included → unclear 1). Only 3 flipped between included and excluded (included → excluded 2, excluded → included 1).
+- Titles changed most (10 include → exclude, 5 exclude → include); part of this is the different batch neighbours.
+- **Full texts changed on 4 of 83 papers although the prompt was identical** and the temperature is 0, so the free model is not fully deterministic. All 4 changes involve "unclear" (unclear → include 3, include → unclear 1).
+- **Meaning:** the reviewer's answers are mostly stable, and the changes fall on borderline papers. This supports sending "unclear" papers to a person. It also means one run of one model leaves some randomness, which is a reason to use more than one reviewer. Stability is not accuracy: a model can repeat the same mistake.
+- Both runs record the same model label for all 150 papers (OpenRouter's free Nemotron). Whether NVIDIA's copy answered any call is not visible in the file.
+
+---
+
 ## 2026-12-01 — Experiments started: design comparison, stability rerun, blind human sample prepared
 
 **Pool for all three:** the 1,112 of 1,855 records with a free full text in PubMed Central (`data/search/fulltext_report.csv`). This was checked for every record before screening, so a paper is not in the pool because of how it was judged. No paid-access papers.
@@ -28,7 +48,7 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 - A reviewer's agreement with the majority is partly built in (its own vote counts), and "unanimous" agrees with everything by construction; neither is evidence of accuracy.
 - **This does not show which design is more accurate; that needs human decisions.**
 
-**2. Stability — running** (`configs/runs/PHASE2_stability_A.yaml`, `eval/stability.py`; started 12:43). Reviewer A reviews 150 random papers again (seed 20261201), same model, codebook and settings, in its own cache (`data/cache/llm_stability_A`), so phase 2's answers are untouched. A's first answers on these 150: 59 included, 63 excluded, 28 unclear. Title and abstract batches hold other papers this time, so changes there mix model randomness with batch neighbours; full texts use the same prompt. Result: added when the run finishes.
+**2. Stability — done 2026-12-02, see that entry** (`configs/runs/PHASE2_stability_A.yaml`, `eval/stability.py`; started 12:43). Reviewer A reviews 150 random papers again (seed 20261201), same model, codebook and settings, in its own cache (`data/cache/llm_stability_A`), so phase 2's answers are untouched. A's first answers on these 150: 59 included, 63 excluded, 28 unclear. Title and abstract batches hold other papers this time, so changes there mix model randomness with batch neighbours; full texts use the same prompt.
 
 **3. Blind human sample — prepared, not sent** (`eval/human_sample.py` → `data/deliverables/2026-12-01_human_sample_DRAFT/`). 300 papers, simple random (seed 20261201), two workbooks with the papers in different orders and no AI answers in them.
 - Papers on earlier sheets stay in (13 of the 38 on the phase 1 vs phase 2 sheet, 5 of the 40 on the random check): leaving out the disagreement papers would make the AI look better than it is. Reviewers who have already judged those must not have seen the answer key.
@@ -38,7 +58,7 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 **Tests: 168 pass, 1 skipped** (`tests/test_experiments.py` new).
 
-**Open:** stability result; whether to rerun B (works, about 90 s per call); CLEF TAR setup; debate design needs a replacement for C.
+**Open:** whether to rerun B (works, about 90 s per call); CLEF TAR setup; debate design needs a replacement for C.
 
 ---
 
