@@ -11,7 +11,7 @@ from adrd_review.tools.pmc import FullText, Section
 
 TEXTS = {"1": "Participants had a mean age of 74 years.", "2": "The cohort had a mean age of 58 years.",
          "3": "Adults were recruited from memory clinics.", "4": "Participants had a mean age of 71 years.",
-         "5": "The cohort had a mean age of 52 years."}
+         "5": "The cohort had a mean age of 52 years.", "7": "Adults were recruited from memory clinics."}
 
 
 class AgeStub:
@@ -35,12 +35,14 @@ def _write(path, rows):
 
 def test_the_age_rule_excludes_under_65_and_sends_unclear_age_to_a_person(tmp_path, monkeypatch):
     outcomes = {"1": "included", "2": "included", "3": "included", "4": "human review", "5": "human review",
-                "6": "excluded"}
+                "6": "excluded", "7": "human review"}
     _write(tmp_path / "final.csv", [{"pmid": p, "title": f"t{p}", "outcome": o,
-                                     "stage": "title" if o == "excluded" else "full text", "reason": "",
+                                     "stage": "title" if o == "excluded" else "full text",
+                                     "reason": "no majority: included, unclear, unclear" if p == "7" else "",
                                      "reviewer A": "", "reviewer B": "", "reviewer C": ""} for p, o in outcomes.items()])
     # paper 4 is open only on age (unclear on I4); paper 5 also has I2 open
-    reasons = {"4": "I4 Older adults (65 or over)", "5": "I2 Uses AI or machine learning, I4 Older adults (65 or over)"}
+    reasons = {"4": "I4 Older adults (65 or over)", "5": "I2 Uses AI or machine learning, I4 Older adults (65 or over)",
+               "7": "I2 Uses AI or machine learning, I4 Older adults (65 or over)"}
     for r in "ABC":
         _write(tmp_path / f"reviewer_{r}.csv", [{"pmid": p, "verdict": "unclear" if p in reasons and r == "A" else "included",
                                                  "reason": reasons.get(p, "")} for p in outcomes])
@@ -60,6 +62,9 @@ def test_the_age_rule_excludes_under_65_and_sends_unclear_age_to_a_person(tmp_pa
     assert new["3"]["outcome"] == "human review"  # no quoted age: can no longer be confirmed 65+
     assert new["4"]["outcome"] == "included"  # only age was open, and it is met
     assert new["5"]["outcome"] == "excluded"  # under 65 excludes whatever else is open
+    # already for human review (split vote): stays, keeps why, and the unclear age is added
+    assert (new["7"]["outcome"], new["7"]["reason"]) == ("human review", "no majority: included, unclear, unclear; age unclear at 65")
+    assert new["3"]["reason"] == "age unclear at 65"
     assert new["6"]["outcome"] == "excluded" and new["2"]["before age rule"] == "included"
     assert s["age_rule_changes"] == {"included -> excluded": 1, "included -> human review": 1,
                                      "human review -> included": 1, "human review -> excluded": 1}

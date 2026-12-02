@@ -56,6 +56,8 @@ def apply(row: dict, checked: dict) -> dict:
         return row | {"outcome": "excluded", "stage": "full text", "reason": "I4 Older adults (65 or over)"}
     after = checked.get("after", "")
     if after.startswith("for a person"):
+        if row["outcome"] == "human review":  # already for a person (no majority): keep why, add the age
+            return row | {"reason": row["reason"] + ("; age unclear at 65" if i4 == "unclear" else "")}
         return row | {"outcome": "human review", "reason": "age unclear at 65"}
     if after.startswith("included"):
         return row | {"outcome": "included", "reason": "all rules met"}
