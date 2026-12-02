@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 import time
 from collections import Counter
@@ -215,7 +216,8 @@ def majority(verdicts: list[dict]) -> dict:
     need = len(verdicts) // 2 + 1
     if len(excl) >= need:
         stage_i, _ = excl[need - 1]
-        reasons = Counter(v["reason"].split(", ")[0] for _, v in excl[:need] if v["reason"])
+        # the first rule named (rule names contain commas, so split only where the next rule ID starts)
+        reasons = Counter(re.split(r", (?=[IE]\d+ )", v["reason"])[0] for _, v in excl[:need] if v["reason"])
         return {"outcome": "excluded", "stage": STAGES[stage_i],
                 "reason": reasons.most_common(1)[0][0] if reasons else ""}
     if sum(v["verdict"] == "included" for v in verdicts) >= need:

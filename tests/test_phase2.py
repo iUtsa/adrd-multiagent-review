@@ -32,6 +32,10 @@ def test_majority_vote_uses_the_stage_where_the_majority_had_excluded():
     assert phase2.majority([v("excluded", "title", "E1 r"), v("excluded", "title", "E1 r"), v("open")])["stage"] == "title"
     assert phase2.majority([v("included"), v("included"), v("excluded", "title")])["outcome"] == "included"
     assert phase2.majority([v("included"), v("unclear"), v("excluded", "full text")])["outcome"] == "human review"
+    # a rule name with commas in it is reported whole
+    i3 = "I3 Detection, diagnosis, monitoring or prediction"
+    assert phase2.majority([v("excluded", "title", f"{i3}, E1 Review"), v("excluded", "title", i3),
+                            v("included")])["reason"] == i3
     assert phase2.majority([v("included"), v("open"), v("unclear")])["outcome"] == "open"
     assert phase2.majority([v("not assessed"), v("not assessed"), v("excluded", "title")])["outcome"] == "not assessed"
     assert phase2.agreement({"A": {"1": {"verdict": "included"}, "2": {"verdict": "excluded"}}}, ["A"]) == {}
