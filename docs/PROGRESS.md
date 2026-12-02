@@ -24,6 +24,23 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+**Later on 2026-12-02 — Prompts and results package for the professor; two label fixes**
+
+The professor's scope is **screening only, not annotation**. She asked for the system prompts and the tabulated results of phase 1 and phase 2.
+- `scripts/screening_package.py` writes `data/deliverables/2026-12-02_screening_prompts_and_results/`:
+  - `1_Screening_Prompts_and_Results.pdf`: 9 results tables, the models and decision rules, and every prompt word for word (27 pages).
+  - `2_Results_Tables.xlsx`: the same tables plus each paper's decision in each phase.
+  - `3_Prompts_plain_text/`: each prompt as a text file, plus `answer_forms.json`.
+- Each prompt comes from the same functions and codebook the runs used. Phase 1: v0.3.0, whose rule text says 60+; 65+ was applied by the age checks. Phase 2: v0.4.0, which says 65+. The paper part of each prompt is shown with one example paper.
+- **Fix 1 (phase2_age.py):** papers that were already for human review because no 2 reviewers agreed had their reason overwritten with "age unclear at 65". They now keep their reason, and the age is added. Regenerated `final_age65.csv` from the saved answers (old files in `before_2026-12-02_reason_fix/`): 0 decisions changed, 144 reasons corrected. Phase 2's 201 human-review papers are now explained correctly:
+  - 127: no 2 reviewers agreed, and the age is unclear.
+  - 57: included by the vote, but the age is unclear.
+  - 17: no 2 reviewers agreed.
+- **Fix 2 (phase2.py):** the vote cut a reason at its first comma, so "I3 Detection, diagnosis, monitoring or prediction" became "I3 Detection". It now splits only where the next rule ID starts. The tables count by rule ID. The existing `final.csv` still shows the short label; decisions are unaffected.
+- **Tests:** 168 pass, 1 skipped, with new assertions for both fixes.
+
+---
+
 ## 2026-12-01 — Experiments started: design comparison, stability rerun, blind human sample prepared
 
 **Pool for all three:** the 1,112 of 1,855 records with a free full text in PubMed Central (`data/search/fulltext_report.csv`). This was checked for every record before screening, so a paper is not in the pool because of how it was judged. No paid-access papers.
