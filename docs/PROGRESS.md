@@ -4,6 +4,15 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+## 2026-12-09 — GSA 2027 abstract, draft 1
+
+The professor will submit an abstract on this work to the GSA Annual Scientific Meeting 2027, with Utsa as first author; a final version is due by about 2026-12-16. **From now on, outside the team, phase 1 is called Experiment 1 and phase 2 Experiment 2.**
+- Draft 1: 247 words (GSA limit 250 without the title; checked on geron.org, 2026-12-09, from a 2022 newsletter: confirm when the 2027 call opens on Feb 1). The draft is in `data/deliverables/2026-12-09_GSA_abstract/` and is not pushed.
+- All numbers come from the 2026-12-02 package; no new runs. Accuracy against humans is described as under evaluation.
+- Per GSA's Reframing Aging guidance, the draft says "aged 65 or older", not "elderly".
+
+---
+
 ## 2026-12-02 — Stability result: reviewer A gives the same final answer on 92% of papers
 
 **Run:** `data/runs/PHASE2_stability_A/20261202-123303/`, started 2026-12-01 12:43 and finished 2026-12-02 08:13 after 3 tries. Try 2 (2026-12-01 18:20) left 8 abstracts waiting because both hosts gave connection errors, most likely because the Mac lost its network or went to sleep. Try 3 finished them. Scored with `python -m adrd_review.eval.stability score` → `data/experiments/2026-12-01/stability_A.json`. All 150 papers usable.
