@@ -4,6 +4,15 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+## 2026-12-18 — Paper abstract, draft 1
+
+Wrote a structured abstract for the journal paper (Background, Methods, Results, Limitations, Conclusions, Keywords), following the layout of Utsa's earlier paper. It is 325 words with the section headings and is written in plain language.
+- All numbers come from the 2026-12-02 package; there are no new runs.
+- The 38-paper check (phase 1 vs phase 2) is still not filled in, so the abstract states that accuracy against human reviewers is unknown.
+- Draft: `data/deliverables/2026-12-18_paper_abstract/` (not pushed). The GSA abstract (2026-12-09) is a separate, shorter text.
+
+---
+
 ## 2026-12-09 — GSA 2027 abstract, draft 1
 
 The professor will submit an abstract on this work to the GSA Annual Scientific Meeting 2027, with Utsa as first author; a final version is due by about 2026-12-16. **From now on, outside the team, phase 1 is called Experiment 1 and phase 2 Experiment 2.**
