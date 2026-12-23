@@ -4,6 +4,15 @@ What was built, when, and how it was checked. Newest first. Task numbers refer t
 
 ---
 
+## 2026-12-23 — GSA abstract draft 2 (less technical, about architecture); plan for architecture × model experiments
+
+Professor's feedback: GSA readers are mostly not technical. The abstract should ask whether the **architecture** of a multi-agent review system changes the review's results, using Objective, Methods, Results and Conclusion as headings. She also suggested comparing **different models** and merging that with the current work into the full paper.
+- GSA draft 2: 248 words including the headings. It is in `data/deliverables/2026-12-23_GSA_abstract_v2/` (not pushed). It states that Experiments 1 and 2 also used different models. As the one effect with the models held fixed, it reports that the voting rule alone (same three reviewers) changes the number of included papers from 346 to 601 out of 1,112.
+- Point found: Experiments 1 and 2 differ in architecture, models *and* codebook version, so on their own they cannot separate the effect of architecture from the effect of the model.
+- Plan for the full paper: [EXPERIMENT_PLAN_full_paper.md](EXPERIMENT_PLAN_full_paper.md). It is a 2 × 2 design (panel vs independent × two model sets) on the 300-paper human sample, with codebook v0.4. No runs yet.
+
+---
+
 ## 2026-12-18 — Paper abstract, draft 1
 
 Wrote a structured abstract for the journal paper (Background, Methods, Results, Limitations, Conclusions, Keywords), following the layout of Utsa's earlier paper. It is 325 words with the section headings and is written in plain language.
